@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.uv/
+*.egg-info/
+.claude
+.kiro
+devguide
+dist/
+build/
+*.sqlite3
+output/
+logs/
+his.json
