@@ -1,10 +1,10 @@
-# Contributing to kiro2chat
+# Contributing to openkiro
 
 ## Development Setup
 
 ```bash
-git clone https://github.com/aleck31/kiro2chat.git
-cd kiro2chat
+git clone https://github.com/aleck31/openkiro.git
+cd openkiro
 uv sync
 cp .env.example .env  # edit with your config
 ```
@@ -12,10 +12,10 @@ cp .env.example .env  # edit with your config
 ## Running
 
 ```bash
-uv run kiro2chat api       # API server
-uv run kiro2chat webui     # Web UI
-uv run kiro2chat bot       # Telegram Bot
-uv run kiro2chat all       # All together
+uv run openkiro api       # API server
+uv run openkiro webui     # Web UI
+uv run openkiro bot       # Telegram Bot
+uv run openkiro all       # All together
 ```
 
 ## Testing & Linting

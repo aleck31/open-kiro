@@ -23,9 +23,10 @@ def openai_to_kiro(
     Handles system, user, assistant, and tool role messages.
     Tool results (role="tool") are converted to Kiro toolResults format.
     """
-    kiro_model = config.model_map.get(model)
-    if not kiro_model:
+    resolved = config.resolve_model(model)
+    if not resolved:
         raise ValueError(f"Unknown model: {model}. Available: {list(config.model_map.keys())}")
+    kiro_model = config.model_map[resolved]
 
     conv_id = conversation_id or str(uuid.uuid4())
 

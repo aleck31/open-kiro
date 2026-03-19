@@ -1,10 +1,11 @@
-# OpenKiro TODO
+# Open Kiro TODO
 
 ## P0 — 近期
 - [x] 从 kiro2chat fork，确立项目定位
-- [ ] 项目重命名（kiro2chat → openkiro）
-- [ ] API Key 认证（PROXY_API_KEY）
-- [ ] 多认证源：JSON 凭证文件、环境变量 REFRESH_TOKEN
+- [x] 项目重命名（kiro2chat → Open Kiro / openkiro）
+- [x] 裁剪 Telegram Bot，保留 Dashboard 作为管理面板 + Chatbox 演示
+- [x] API Key 认证（PROXY_API_KEY）
+- [x] 多认证源：环境变量 REFRESH_TOKEN、JSON 凭证文件、kiro-cli SQLite
 - [ ] 模型名归一化（claude-sonnet-4-5 / claude-sonnet-4.5 / 带版本号均可识别）
 
 ## P1 — 中期

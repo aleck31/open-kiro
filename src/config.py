@@ -96,4 +96,27 @@ class Config:
     # Context size limit (tokens) — requests exceeding this are rejected before sending
     context_limit: int = int(_file_cfg.get("context_limit") or 190_000)
 
+    def resolve_model(self, name: str) -> str | None:
+        """Resolve a model name to a model_map key, with normalization.
+
+        Tries exact match first, then normalizes both input and keys
+        (lowercase, strip version dates, replace separators) for fuzzy match.
+        """
+        if name in self.model_map:
+            return name
+
+        def _norm(s: str) -> str:
+            import re
+            s = s.lower().split("(")[0].strip()       # drop "(Krio)" suffix
+            s = re.sub(r"[-_\s.]+", "", s)             # remove all separators
+            s = re.sub(r"\d{8,}", "", s)               # drop date stamps like 20250929
+            s = re.sub(r"v\d+$", "", s)                # drop trailing v1, v2
+            return s
+
+        norm_input = _norm(name)
+        for key in self.model_map:
+            if _norm(key) == norm_input:
+                return key
+        return None
+
 config = Config()

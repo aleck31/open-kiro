@@ -1,7 +1,7 @@
 # Changelog
 
 ### v0.9.5
-- **CLI tmux 管理** — `kiro2chat <action> [service]` 支持后台 start/stop/restart/status/attach，per-component tmux session（`kiro2chat-api/webui/bot`），退役 `kiro2chat.sh`
+- **CLI tmux 管理** — `openkiro <action> [service]` 支持后台 start/stop/restart/status/attach，per-component tmux session（`openkiro-api/webui/bot`），退役 `openkiro.sh`
 - **assistant_identity 配置** — `config.toml` + Web UI 下拉（kiro/claude），控制 anti-prompt 注入和响应清洗强度
 - **context_limit 配置** — `config.toml` + Web UI 数字输入，请求前预检 token 数（默认 190000）
 - **并行工具调用 400 修复** — `converter.py` 正确收集所有尾部 toolResult 消息，避免 history/current 分裂导致 400
@@ -20,8 +20,8 @@
 - **Settings 页重构** — MCP 配置与模型配置分离为独立 tab
 
 ### v0.9.1
-- `data_dir` 配置项（默认 `~/.local/share/kiro2chat`），统一日志、数据文件路径
-- `kiro2chat@.service` systemd 模板更新
+- `data_dir` 配置项（默认 `~/.local/share/openkiro`），统一日志、数据文件路径
+- `openkiro@.service` systemd 模板更新
 - Agent system prompt 精简
 
 ### v0.9.0
@@ -38,9 +38,9 @@
 - Client 添加 `KiroIDE` User-Agent header
 - CORS middleware
 - GitHub Actions CI（pytest + ruff）
-- systemd 服务模板 `kiro2chat@.service`
+- systemd 服务模板 `openkiro@.service`
 - 28 个测试（sanitizer 15 + token_counter 7 + converter 6）
-- Agent system prompt 更新：身份改为 kiro2chat，去掉过度强制的工具使用指令
+- Agent system prompt 更新：身份改为 openkiro，去掉过度强制的工具使用指令
 - README 改为英文，新增 README_CN.md、CONTRIBUTING.md、docs/DEPLOYMENT.md
 - 感谢 @neosun100 (PR #1) 贡献核心功能代码
 

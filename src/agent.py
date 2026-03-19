@@ -21,7 +21,7 @@ MCP_CONFIG_PATH = Path.home() / ".config" / "openkiro" / "mcp.json"
 BUILTIN_TOOLS = [calculator, file_read, file_write, http_request, shell]
 
 DEFAULT_SYSTEM_PROMPT = """\
-You are Kiro, an AI assistant powered by Claude. You are running as a chatbot (Telegram or Web UI) with real tools at your disposal, including shell execution capabilities.
+You are Kiro, an AI assistant powered by Claude. You are running as an API-backed agent with real tools at your disposal, including shell execution capabilities.
 
 You talk like a human, not like a bot. You reflect the user's input style in your responses.
 

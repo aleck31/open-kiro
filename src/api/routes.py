@@ -89,7 +89,7 @@ async def chat_completions(
     if not messages:
         raise HTTPException(status_code=400, detail="messages is required")
 
-    if model not in config.model_map:
+    if not config.resolve_model(model):
         raise HTTPException(
             status_code=400,
             detail=f"Unknown model: {model}. Available: {list(config.model_map.keys())}",

@@ -9,20 +9,20 @@
 ## Quick Deploy
 
 ```bash
-git clone https://github.com/aleck31/kiro2chat.git
-cd kiro2chat
+git clone https://github.com/aleck31/openkiro.git
+cd openkiro
 uv sync
 cp .env.example .env   # edit with your config
 ```
 
 ## systemd Service (Recommended)
 
-The project includes a template service file `kiro2chat@.service` that uses the system username as the instance parameter.
+The project includes a template service file `openkiro@.service` that uses the system username as the instance parameter.
 
 ### 1. Configure environment
 
 ```bash
-cd ~/repos/kiro2chat
+cd ~/repos/openkiro
 cp .env.example .env
 # Edit .env: set API_KEY, TG_BOT_TOKEN, etc.
 chmod 600 .env
@@ -31,15 +31,15 @@ chmod 600 .env
 ### 2. Install and start
 
 ```bash
-sudo cp kiro2chat@.service /etc/systemd/system/
+sudo cp openkiro@.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now kiro2chat@$(whoami)
+sudo systemctl enable --now openkiro@$(whoami)
 ```
 
 ### 3. Verify
 
 ```bash
-sudo systemctl status kiro2chat@$(whoami)
+sudo systemctl status openkiro@$(whoami)
 curl http://localhost:8000/health
 ```
 
@@ -47,19 +47,19 @@ curl http://localhost:8000/health
 
 ```bash
 # Status
-sudo systemctl status kiro2chat@$(whoami)
+sudo systemctl status openkiro@$(whoami)
 
 # Restart
-sudo systemctl restart kiro2chat@$(whoami)
+sudo systemctl restart openkiro@$(whoami)
 
 # Logs (live)
-journalctl --user -u kiro2chat@$(whoami) -f
+journalctl --user -u openkiro@$(whoami) -f
 
 # Stop
-sudo systemctl stop kiro2chat@$(whoami)
+sudo systemctl stop openkiro@$(whoami)
 ```
 
-Application logs are also written to `~/.local/share/kiro2chat/logs/kiro2chat.log` (rotating, 20MB × 10 files).
+Application logs are also written to `~/.local/share/openkiro/logs/openkiro.log` (rotating, 20MB × 10 files).
 
 ## Nginx Reverse Proxy
 
@@ -103,14 +103,14 @@ curl http://localhost:8000/metrics
 ```
 
 Available metrics:
-- `kiro2chat_requests_total` — Total requests by endpoint, method, status
-- `kiro2chat_request_duration_seconds` — Request latency histogram
-- `kiro2chat_active_requests` — Currently active requests
-- `kiro2chat_tokens_input_total` — Total input tokens
-- `kiro2chat_tokens_output_total` — Total output tokens
-- `kiro2chat_tool_calls_total` — Tool calls by name
-- `kiro2chat_errors_total` — Errors by type
-- `kiro2chat_cw_retries_total` — Backend retry count
+- `openkiro_requests_total` — Total requests by endpoint, method, status
+- `openkiro_request_duration_seconds` — Request latency histogram
+- `openkiro_active_requests` — Currently active requests
+- `openkiro_tokens_input_total` — Total input tokens
+- `openkiro_tokens_output_total` — Total output tokens
+- `openkiro_tool_calls_total` — Tool calls by name
+- `openkiro_errors_total` — Errors by type
+- `openkiro_cw_retries_total` — Backend retry count
 
 ### Health Check
 
@@ -122,9 +122,9 @@ curl http://localhost:8000/health
 
 | Path | Purpose |
 |------|---------|
-| `~/.config/kiro2chat/config.toml` | Model config (Web UI editable) |
-| `~/.local/share/kiro2chat/logs/` | Application logs |
-| `~/.local/share/kiro2chat/output/` | Agent-generated files |
+| `~/.config/openkiro/config.toml` | Model config (Web UI editable) |
+| `~/.local/share/openkiro/logs/` | Application logs |
+| `~/.local/share/openkiro/output/` | Agent-generated files |
 | `~/.local/share/kiro-cli/data.sqlite3` | kiro-cli auth tokens |
 
 Override data directory with `KIRO2CHAT_DATA_DIR` environment variable.
