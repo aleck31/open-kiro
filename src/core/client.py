@@ -96,6 +96,7 @@ class KiroClient:
                     error_text = body.decode("utf-8", errors="replace")[:500]
 
                     if response.status_code == 400:
+                        from .debug_log import save_debug
                         _hist = kiro_req.get("conversationState", {}).get("history", [])
                         _cur_ctx = kiro_req.get("conversationState", {}).get("currentMessage", {}).get("userInputMessage", {}).get("userInputMessageContext", {})
                         _shape = [
@@ -104,6 +105,9 @@ class KiroClient:
                             for h in _hist
                         ]
                         logger.debug(f"400 history: {' → '.join(_shape)} → current(toolResults={len(_cur_ctx.get('toolResults',[]))})")
+                        save_debug(kiro_request=kiro_req,
+                                   error={"status": 400, "body": error_text},
+                                   status_code=400)
 
                     # 5xx: retry with backoff
                     if response.status_code >= 500 and attempt < _MAX_RETRIES - 1:

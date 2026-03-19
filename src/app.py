@@ -185,10 +185,9 @@ def run_api():
 
 
 def run_webui():
-    """Run the Gradio Web UI."""
-    from .webui import create_ui, LAUNCH_KWARGS
-    demo = create_ui()
-    demo.launch(**LAUNCH_KWARGS)
+    """Run the Dashboard."""
+    from .webui import run_dashboard
+    run_dashboard()
 
 
 def run_all():

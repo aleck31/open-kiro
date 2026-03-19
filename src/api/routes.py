@@ -9,6 +9,8 @@ from typing import AsyncIterator
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse, JSONResponse
 
+from ..core.debug_log import save_debug
+
 from ..config import config
 from ..core import TokenManager
 from ..core.client import KiroClient
@@ -277,6 +279,8 @@ async def _non_stream_response(
 
         elif event.event_type == "exception":
             error_msg = event.payload.get("message", str(event.payload))
+            save_debug(request_body={"model": model, "messages": messages},
+                       error=event.payload, status_code=502)
             raise HTTPException(status_code=502, detail=f"Kiro error: {error_msg}")
 
     full_text = sanitize_text("".join(text_parts))
@@ -289,7 +293,7 @@ async def _non_stream_response(
     if tool_calls:
         message["tool_calls"] = tool_calls
 
-    return JSONResponse({
+    resp_data = {
         "id": chat_id,
         "object": "chat.completion",
         "created": created,
@@ -306,4 +310,7 @@ async def _non_stream_response(
             "completion_tokens": -1,
             "total_tokens": -1,
         },
-    })
+    }
+    save_debug(request_body={"model": model, "messages": messages},
+               response_modified=json.dumps(resp_data, ensure_ascii=False))
+    return JSONResponse(resp_data)

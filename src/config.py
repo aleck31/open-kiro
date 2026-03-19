@@ -39,6 +39,9 @@ class Config:
     api_key: str | None = os.getenv("PROXY_API_KEY") or os.getenv("API_KEY")
     log_level: str = _get("log_level", "LOG_LEVEL") or "info"
 
+    # Debug logging: off (default), errors (4xx/5xx only), all
+    debug_mode: str = os.getenv("DEBUG_MODE", "off")
+
     # kiro-cli SQLite database path
     kiro_db_path: str = str(Path(
         _get("kiro_db_path", "KIRO_DB_PATH")
