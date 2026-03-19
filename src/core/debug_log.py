@@ -4,7 +4,7 @@ import json
 import logging
 import time
 
-from .config import config
+from ..config import config
 
 logger = logging.getLogger(__name__)
 

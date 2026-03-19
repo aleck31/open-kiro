@@ -1,10 +1,10 @@
-# Contributing to openkiro
+# Contributing to Open Kiro
 
 ## Development Setup
 
 ```bash
-git clone https://github.com/aleck31/openkiro.git
-cd openkiro
+git clone https://github.com/aleck31/open-kiro.git
+cd open-kiro
 uv sync
 cp .env.example .env  # edit with your config
 ```
@@ -12,20 +12,17 @@ cp .env.example .env  # edit with your config
 ## Running
 
 ```bash
-uv run openkiro api       # API server
-uv run openkiro webui     # Web UI
-uv run openkiro bot       # Telegram Bot
-uv run openkiro all       # All together
+openkiro api           # API Gateway
+openkiro dashboard     # Dashboard
+openkiro all           # Both together
 ```
 
 ## Testing & Linting
 
 ```bash
-uv run pytest tests/ -v    # 28 tests
+uv run pytest tests/ -v    # 30 tests
 uv run ruff check src/     # linter
 ```
-
-Both are enforced by CI on push/PR.
 
 ## Code Conventions
 
@@ -43,7 +40,7 @@ Both are enforced by CI on push/PR.
 
 ## Reporting Issues
 
-Please include: 
+Please include:
 - Python version
 - kiro-cli version
 - Error logs (redact any API keys or tokens)

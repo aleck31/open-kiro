@@ -1,8 +1,8 @@
 # Open Kiro
 
-Open Kiro API 网关 — 将 Kiro 的封闭 API 开放为标准 OpenAI + Anthropic 兼容接口。
-
 **[English](README.md)** | **[中文](README_CN.md)**
+
+Open Kiro API 网关 — 将 Kiro 的封闭 API 开放为标准 OpenAI + Anthropic 兼容接口。
 
 > ⚠️ **注意：** Kiro 后端会注入 IDE 系统提示词，包含工具定义（readFile, fsWrite, webSearch 等），这些工具只在 Kiro IDE 内有效。Open Kiro 实现了三层防御（反提示词注入 + 助手确认 + 响应清洗）来对抗这一问题。
 
@@ -13,7 +13,7 @@ Open Kiro API 网关 — 将 Kiro 的封闭 API 开放为标准 OpenAI + Anthrop
 - 🔑 **多认证源** — 环境变量、JSON 凭证文件、kiro-cli SQLite（自动检测）
 - 🧹 **提示词清洗** — 三层防御对抗 Kiro IDE 提示词注入
 - 🛠️ **Strands Agent** — 内置 + MCP 工具，通过 OpenAI 兼容 API 自回环
-- 🌐 **Dashboard** — Gradio 多页面管理面板（Chatbox 演示、监控、设置）
+- 🌐 **Dashboard** — NiceGUI 管理面板（监控、设置）
 - 📊 **Token 估算** — CJK 感知的 token 计数（tiktoken + 降级方案）
 - 📈 **Prometheus 监控** — 请求计数、延迟、token 统计、错误、重试
 
@@ -109,6 +109,7 @@ print(message.content[0].text)
 | `HOST` | `0.0.0.0` | 服务绑定地址 |
 | `PORT` | `8000` | API 服务端口 |
 | `LOG_LEVEL` | `info` | 日志级别 |
+| `DEBUG_MODE` | `off` | 请求调试日志：`off`、`errors`（仅 4xx/5xx）、`all` |
 
 ### 模型配置（`config.toml`）
 
@@ -123,23 +124,21 @@ print(message.content[0].text)
 
 ## 截图
 
-**Dashboard Chatbox** — AI 应用调用演示，支持模型选择和工具调用展示
+> NiceGUI Dashboard 完善后更新截图。
 
-<img src="docs/screenshots/kiro-webchat.png" width="780">
+<!--
+**Dashboard 设置** — 配置模型映射、MCP 服务器和 Assistant Identity
+
+<img src="docs/screenshots/setting-model.png" width="780">
 
 **MCP 配置** — 启用/禁用 MCP Server，无需重启即可 Reload Agent
 
 <img src="docs/screenshots/setting-mcp.png" width="780">
-
-**模型配置** — 配置 Assistant Identity、Context Limit 和模型映射
-
-<img src="docs/screenshots/setting-model.png" width="780">
+-->
 
 ## 相关项目
 
-- [kiro2chat](https://github.com/neosun100/kiro2chat) — 基于 ACP 协议的多平台聊天桥接（Telegram、飞书）
-- [kiro-gateway](https://github.com/jwadow/kiro-gateway) — 另一个 Kiro API 代理网关
-- [feishu-kirocli-bot](https://github.com/terrificdm/feishu-kirocli-bot) — 飞书 ↔ Kiro CLI 桥接（ACP 协议）
+- [kiro2chat](https://github.com/aleck31/kiro2chat) — 基于 ACP 协议的多平台聊天桥接（Telegram, Lark, Discord）
 
 ## 部署
 

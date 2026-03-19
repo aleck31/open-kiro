@@ -51,7 +51,8 @@ def _build_settings():
                 selected = [n for n, cb in checkboxes.items() if cb.value]
                 set_enabled_mcp_servers(selected)
                 try:
-                    resp = httpx.post(f"{API_BASE}/v1/agent/reload", timeout=30)
+                    async with httpx.AsyncClient() as client:
+                        resp = await client.post(f"{API_BASE}/v1/agent/reload", timeout=30)
                     data = resp.json()
                     n = data.get("tool_count", 0)
                     ui.notify(f"已启用 {len(selected)}/{len(all_names)} 个 MCP server，共 {n} tools", type="positive")
@@ -115,11 +116,12 @@ def _build_monitor():
         h, rem = divmod(int(s["uptime_seconds"]), 3600)
         m, sec = divmod(rem, 60)
 
+        # Direct internal check instead of HTTP (same process, avoids deadlock)
+        from ..core.health import check_health_sync
         try:
-            resp = httpx.get(f"{API_BASE}/health", timeout=3)
-            api_ok = resp.status_code == 200
-            data = resp.json() if api_ok else {}
-            token_ok = data.get("checks", {}).get("token", {}).get("status") == "ok"
+            health = check_health_sync()
+            api_ok = health.get("status") == "ok"
+            token_ok = health.get("checks", {}).get("token", {}).get("status") == "ok"
         except Exception:
             api_ok = token_ok = False
 
@@ -193,7 +195,7 @@ def _build_monitor():
 
 
 def create_dashboard():
-    """Create the NiceGUI dashboard."""
+    """Create the NiceGUI dashboard pages."""
 
     @ui.page("/")
     def index():
@@ -232,7 +234,3 @@ def create_dashboard():
             _build_monitor()
 
 
-def run_dashboard():
-    """Run the dashboard standalone."""
-    create_dashboard()
-    ui.run(port=7860, title="Open Kiro Dashboard", favicon="docs/favicon.png", show=False)

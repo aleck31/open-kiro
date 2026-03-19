@@ -1,8 +1,8 @@
 # Open Kiro
 
-Open Kiro API Gateway — turns Kiro's closed API into standard OpenAI + Anthropic compatible endpoints.
-
 **[English](README.md)** | **[中文](README_CN.md)**
+
+Open Kiro API Gateway — turns Kiro's closed API into standard OpenAI + Anthropic compatible endpoints.
 
 > ⚠️ **Note:** The Kiro backend injects an IDE system prompt with tool definitions (readFile, fsWrite, webSearch, etc.) that only work inside the Kiro IDE. Open Kiro implements a three-layer defense (anti-prompt injection + assistant confirmation + response sanitization) to counteract this.
 
@@ -13,7 +13,7 @@ Open Kiro API Gateway — turns Kiro's closed API into standard OpenAI + Anthrop
 - 🔑 **Multi-Source Auth** — Environment variable, JSON credentials file, or kiro-cli SQLite (auto-detect)
 - 🧹 **Prompt Sanitization** — Three-layer defense against Kiro IDE prompt injection
 - 🛠️ **Strands Agent** — Built-in + MCP tools, loopback through the OpenAI-compatible API
-- 🌐 **Dashboard** — Gradio multi-page interface (chatbox demo, monitoring, settings)
+- 🌐 **Dashboard** — NiceGUI management panel (monitoring, settings)
 - 📊 **Token Estimation** — CJK-aware token counting (tiktoken + fallback)
 - 📈 **Prometheus Metrics** — Request counts, latency, tokens, errors, retries
 
@@ -109,6 +109,7 @@ print(message.content[0].text)
 | `HOST` | `0.0.0.0` | Server bind address |
 | `PORT` | `8000` | API server port |
 | `LOG_LEVEL` | `info` | Log level |
+| `DEBUG_MODE` | `off` | Request debug logging: `off`, `errors` (4xx/5xx only), `all` |
 
 ### Model Config (`config.toml`)
 
@@ -123,23 +124,21 @@ Editable via Dashboard or directly at `~/.config/openkiro/config.toml`:
 
 ## Screenshots
 
-**Dashboard Chatbox** — Demo AI application with model selector and tool call display
+> Screenshots will be updated after NiceGUI dashboard is finalized.
 
-<img src="docs/screenshots/kiro-webchat.png" width="780">
+<!--
+**Dashboard Settings** — Configure model mapping, MCP servers, and assistant identity
+
+<img src="docs/screenshots/setting-model.png" width="780">
 
 **MCP Config** — Enable/disable MCP servers and reload agent without restart
 
 <img src="docs/screenshots/setting-mcp.png" width="780">
-
-**Model Config** — Configure assistant identity, context limit, and model mapping
-
-<img src="docs/screenshots/setting-model.png" width="780">
+-->
 
 ## Related Projects
 
-- [kiro2chat](https://github.com/neosun100/kiro2chat) — Multi-platform chat bridge (Telegram, Lark) based on ACP protocol
-- [kiro-gateway](https://github.com/jwadow/kiro-gateway) — Another Kiro API proxy gateway
-- [feishu-kirocli-bot](https://github.com/terrificdm/feishu-kirocli-bot) — Lark ↔ Kiro CLI bridge via ACP
+- [kiro2chat](https://github.com/aleck31/kiro2chat) — Multi-platform chat bridge (Telegram, Lark, Discord) based on ACP protocol
 
 ## Deployment
 

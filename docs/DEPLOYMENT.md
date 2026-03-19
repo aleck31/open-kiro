@@ -24,7 +24,7 @@ The project includes a template service file `openkiro@.service` that uses the s
 ```bash
 cd ~/repos/openkiro
 cp .env.example .env
-# Edit .env: set API_KEY, TG_BOT_TOKEN, etc.
+# Edit .env: set PROXY_API_KEY, REFRESH_TOKEN, etc.
 chmod 600 .env
 ```
 
@@ -127,10 +127,10 @@ curl http://localhost:8000/health
 | `~/.local/share/openkiro/output/` | Agent-generated files |
 | `~/.local/share/kiro-cli/data.sqlite3` | kiro-cli auth tokens |
 
-Override data directory with `KIRO2CHAT_DATA_DIR` environment variable.
+Override data directory with `OPENKIRO_DATA_DIR` environment variable.
 
 ## Security
 
-- Secrets (API_KEY, TG_BOT_TOKEN) stored in `.env` with 600 permissions
+- Secrets (PROXY_API_KEY) stored in `.env` with 600 permissions
 - Never commit `.env` to git (already in `.gitignore`)
 - All responses are sanitized to remove Kiro/CodeWhisperer identity leaks

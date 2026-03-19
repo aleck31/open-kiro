@@ -65,6 +65,8 @@ async def lifespan(app: FastAPI):
     init_anthropic_routes(tm, kiro)
     global _health_tm, _health_cw
     _health_tm, _health_cw = tm, kiro
+    from .core.health import set_token_manager
+    set_token_manager(tm)
 
     try:
         await tm.get_access_token()
@@ -174,153 +176,61 @@ async def metrics():
     return Response(content=get_metrics(), media_type=get_content_type())
 
 
-def run_api():
-    """Run the API server."""
+def run_server():
+    """Run API + Dashboard on a single server."""
+    from .webui import create_dashboard
+    create_dashboard()
+    from nicegui import ui
+    ui.run_with(app, mount_path="/dashboard")
+    logger.info("🌐 Dashboard available at http://localhost:%d/dashboard", config.port)
     uvicorn.run(
-        "src.app:app",
+        app,
         host=config.host,
         port=config.port,
         log_level=config.log_level,
     )
 
 
-def run_webui():
-    """Run the Dashboard."""
-    from .webui import run_dashboard
-    run_dashboard()
-
-
-def run_all():
-    """Run API + Dashboard together."""
-    import threading
-
-    # Start API in a thread
-    api_thread = threading.Thread(
-        target=uvicorn.run,
-        kwargs={
-            "app": "src.app:app",
-            "host": config.host,
-            "port": config.port,
-            "log_level": config.log_level,
-        },
-        daemon=True,
-    )
-    api_thread.start()
-    logger.info("🚀 API server starting on port %d", config.port)
-
-    # Run Dashboard in main thread (blocking)
-    logger.info("🌐 Dashboard starting on port 7860")
-    run_webui()
-
-
 USAGE = """\
-Usage: openkiro <action> [service]
+Usage: openkiro <action>
 
-Actions (background management via tmux):
-  start   [service]  Start service(s) in background
-  stop    [service]  Stop service(s)
-  restart [service]  Restart service(s)
-  status  [service]  Show running status
-  attach  [service]  Attach to tmux session (Ctrl+B D to detach)
-
-Services (optional, default: all):
-  api        API Gateway (port 8000)
-  dashboard  Dashboard (port 7860)
-
-Direct run (foreground):
-  openkiro api|dashboard|all
+Actions:
+  start    Start in background (tmux)
+  stop     Stop background service
+  restart  Restart background service
+  status   Show running status
+  attach   Attach to tmux session (Ctrl+B D to detach)
+  run      Run in foreground
 
 Options:
   -h, --help  Show this help
 """
 
-_SERVICE_PORTS = {
-    "all":       "api:8000 dashboard:7860",
-    "api":       "8000",
-    "dashboard": "7860",
-}
-
-_TMUX_SESSIONS = {
-    "all":       ("openkiro",            "uv run openkiro all"),
-    "api":       ("openkiro-api",        "uv run openkiro api"),
-    "dashboard": ("openkiro-dashboard",  "uv run openkiro dashboard"),
-}
+_TMUX_SESSION = "openkiro"
+_TMUX_CMD = "uv run openkiro run"
 
 
-def _tmux_running(session: str) -> bool:
+def _tmux_running() -> bool:
     import subprocess
-    r = subprocess.run(["tmux", "has-session", "-t", session], capture_output=True)
+    r = subprocess.run(["tmux", "has-session", "-t", _TMUX_SESSION], capture_output=True)
     return r.returncode == 0
 
 
-def _tmux_start(session: str, cmd: str):
+def _tmux_start():
     import subprocess
     from pathlib import Path
     cwd = str(Path(__file__).parent.parent)
-    subprocess.run(["tmux", "new-session", "-d", "-s", session, "-c", cwd, cmd], check=True)
-    print(f"Started (tmux session: {session})")
+    subprocess.run(["tmux", "new-session", "-d", "-s", _TMUX_SESSION, "-c", cwd, _TMUX_CMD], check=True)
+    print(f"Started (tmux session: {_TMUX_SESSION})")
+    print(f"  API:       http://localhost:{config.port}")
+    print(f"  Dashboard: http://localhost:{config.port}/dashboard")
+    print("  Attach:    openkiro attach")
 
 
-def _tmux_stop(session: str):
+def _tmux_stop():
     import subprocess
-    subprocess.run(["tmux", "kill-session", "-t", session], check=True)
-    print(f"Stopped (tmux session: {session})")
-
-
-def _handle_bg(service: str, action: str):
-    session, cmd = _TMUX_SESSIONS[service]
-    if action == "start":
-        if _tmux_running(session):
-            print(f"Already running (tmux session: {session})")
-            sys.exit(1)
-        _tmux_start(session, cmd)
-    elif action == "stop":
-        if not _tmux_running(session):
-            print("Not running")
-            sys.exit(1)
-        _tmux_stop(session)
-    elif action == "restart":
-        if _tmux_running(session):
-            _tmux_stop(session)
-            import time
-            time.sleep(1)
-        _tmux_start(session, cmd)
-    elif action == "status":
-        if not _tmux_running(session):
-            print(f"{session}: stopped")
-        else:
-            import subprocess
-            pid = subprocess.run(
-                ["tmux", "list-panes", "-t", session, "-F", "#{pane_pid}"],
-                capture_output=True, text=True
-            ).stdout.strip()
-            etime = ""
-            if pid:
-                r = subprocess.run(
-                    ["ps", "-o", "etime=", "-p", pid],
-                    capture_output=True, text=True
-                )
-                etime = r.stdout.strip()
-            ports = _SERVICE_PORTS.get(service)
-            lines = [f"{session}: running"]
-            if etime:
-                lines.append(f"  uptime: {etime}")
-            if pid:
-                lines.append(f"  pid:    {pid}")
-            if ports:
-                lines.append(f"  ports:  {ports}")
-            print("\n".join(lines))
-    elif action == "attach":
-        import os
-        os.execvp("tmux", ["tmux", "attach", "-t", session])
-    else:
-        print(f"Unknown action: {action}")
-        sys.exit(1)
-
-
-def _handle_daemon(action: str):
-    print("daemon install/uninstall is not supported. Please refer to docs/DEPLOYMENT.md for systemd setup.")
-    sys.exit(1)
+    subprocess.run(["tmux", "kill-session", "-t", _TMUX_SESSION], check=True)
+    print(f"Stopped (tmux session: {_TMUX_SESSION})")
 
 
 def main():
@@ -329,34 +239,50 @@ def main():
         print(USAGE)
         return
 
-    # daemon install/uninstall
-    if args[0] == "daemon":
-        action = args[1] if len(args) > 1 else ""
-        _handle_daemon(action)
-        return
-
-    _BG_ACTIONS = {"start", "stop", "restart", "status", "attach"}
-    _SERVICES = {"api", "dashboard", "all"}
-
-    # openkiro <action> [service]
-    if args[0] in _BG_ACTIONS:
-        service = args[1] if len(args) > 1 and args[1] in _SERVICES else "all"
-        _handle_bg(service, args[0])
-        return
-
-    # openkiro <service> <action>  (legacy, keep for compatibility)
-    if args[0] in _SERVICES and len(args) > 1 and args[1] in _BG_ACTIONS:
-        _handle_bg(args[0], args[1])
-        return
-
-    # foreground run
     cmd = args[0]
-    if cmd == "api":
-        run_api()
-    elif cmd == "dashboard":
-        run_webui()
-    elif cmd == "all":
-        run_all()
+
+    if cmd == "run":
+        run_server()
+    elif cmd == "start":
+        if _tmux_running():
+            print(f"Already running (tmux session: {_TMUX_SESSION})")
+            sys.exit(1)
+        _tmux_start()
+    elif cmd == "stop":
+        if not _tmux_running():
+            print("Not running")
+            sys.exit(1)
+        _tmux_stop()
+    elif cmd == "restart":
+        if _tmux_running():
+            _tmux_stop()
+            import time
+            time.sleep(1)
+        _tmux_start()
+    elif cmd == "status":
+        if not _tmux_running():
+            print(f"{_TMUX_SESSION}: stopped")
+        else:
+            import subprocess
+            pid = subprocess.run(
+                ["tmux", "list-panes", "-t", _TMUX_SESSION, "-F", "#{pane_pid}"],
+                capture_output=True, text=True
+            ).stdout.strip()
+            etime = ""
+            if pid:
+                r = subprocess.run(["ps", "-o", "etime=", "-p", pid], capture_output=True, text=True)
+                etime = r.stdout.strip()
+            lines = [f"{_TMUX_SESSION}: running"]
+            if etime:
+                lines.append(f"  uptime: {etime}")
+            if pid:
+                lines.append(f"  pid:    {pid}")
+            lines.append(f"  api:    http://localhost:{config.port}")
+            lines.append(f"  dashboard: http://localhost:{config.port}/dashboard")
+            print("\n".join(lines))
+    elif cmd == "attach":
+        import os
+        os.execvp("tmux", ["tmux", "attach", "-t", _TMUX_SESSION])
     else:
         print(f"Unknown command: {cmd}\n")
         print(USAGE)
