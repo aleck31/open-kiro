@@ -1,5 +1,8 @@
 # Changelog
 
+### v1.0.1
+- **默认配置自动生成** — 首次启动时若 `~/.config/openkiro/config.toml` 不存在，基于内置默认值自动创建，并在日志中提示
+
 ### v1.0.0
 - **Open Kiro** — 从 kiro2chat 分叉，定位为 Kiro API Gateway
 - **双协议 API** — OpenAI `/v1/chat/completions` + Anthropic `/v1/messages`

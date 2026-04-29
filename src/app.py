@@ -59,6 +59,11 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan: init and cleanup."""
+    from .config import bootstrap_config_file
+    from .config_manager import CONFIG_FILE
+    if bootstrap_config_file():
+        logger.info("📝 Created default config at %s", CONFIG_FILE)
+
     tm = TokenManager()
     kiro = KiroClient()
     init_services(tm, kiro)

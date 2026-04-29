@@ -123,3 +123,21 @@ class Config:
         return None
 
 config = Config()
+
+
+def bootstrap_config_file() -> bool:
+    """Create ~/.config/openkiro/config.toml from defaults on first run.
+
+    Returns True if a new file was created, False if it already existed.
+    Call from app startup (after logging is configured) so the user sees the notice.
+    """
+    from .config_manager import CONFIG_FILE, save_config_file
+    if CONFIG_FILE.exists():
+        return False
+    save_config_file({
+        "default_model": config.default_model,
+        "model_map": config.model_map,
+        "assistant_identity": config.assistant_identity,
+        "context_limit": config.context_limit,
+    })
+    return True
